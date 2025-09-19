@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Ta-Te-Ti</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <h2>Ta-Te-Ti</h2>
+    <div id="turn">Tu turno: X</div>
+    <table>
+      <tr>
+        <td onclick="play(0)"></td>
+        <td onclick="play(1)"></td>
+        <td onclick="play(2)"></td>
+      </tr>
+      <tr>
+        <td onclick="play(3)"></td>
+        <td onclick="play(4)"></td>
+        <td onclick="play(5)"></td>
+      </tr>
+      <tr>
+        <td onclick="play(6)"></td>
+        <td onclick="play(7)"></td>
+        <td onclick="play(8)"></td>
+      </tr>
+    </table>
+    <button id="reset" onclick="resetGame()">Reiniciar</button>
+    <div id="result"></div>
+
+    <script>
+      let cells = document.querySelectorAll("td");
+      let board = Array(9).fill("");
+      let turnText = document.getElementById("turn");
+      let resultText = document.getElementById("result");
+      let gameOver = false;
+
+      function play(i) {
+        if (board[i] === "" && !gameOver) {
+          board[i] = "X";
+          cells[i].innerText = "X";
+          turnText.innerText = "Turno de la computadora...";
+          fetch("/move", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ board }),
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              board = data.board;
+              board.forEach((val, idx) => {
+                cells[idx].innerText = val;
+              });
+              if (data.winner) {
+                resultText.innerText =
+                  data.winner === "Empate" ? "¡Empate!" : `Ganó ${data.winner}`;
+                turnText.innerText = "";
+                gameOver = true;
+              } else {
+                turnText.innerText = "Tu turno: X";
+              }
+            });
+        }
+      }
+
+      function resetGame() {
+        board = Array(9).fill("");
+        cells.forEach((cell) => (cell.innerText = ""));
+        turnText.innerText = "Tu turno: X";
+        resultText.innerText = "";
+        gameOver = false;
+      }
+    </script>
+  </body>
+</html>
